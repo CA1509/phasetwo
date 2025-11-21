@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Simple Tabs — Doan Dao Ca (Clara)</title>
+  <style>
+    :root{--blue:#1f61b6;--bg:#f6f9ff;--card:#fff;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;margin:0;background:var(--bg);color:#0f172a}
+    .container{max-width:900px;margin:36px auto;padding:18px}
+    .buttons{display:flex;gap:8px}
+    .btn{background:transparent;border:1px solid transparent;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--blue)}
+    .btn.active{background:var(--blue);color:white;box-shadow:0 6px 18px rgba(31,97,182,0.12)}
+    .card{background:var(--card);padding:18px;border-radius:12px;margin-top:18px;box-shadow:0 8px 24px rgba(2,6,23,0.06);min-height:140px}
+    .section{display:none;opacity:0;transform:translateY(6px);transition:all .28s ease}
+    .section.show{display:block;opacity:1;transform:none}
+    h1{margin:0 0 8px 0;color:var(--blue)}
+    h2{margin:0 0 12px 0}
+    @media(max-width:520px){.buttons{overflow:auto;padding-bottom:6px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Doan Dao Ca (Clara)</h1>
+    <p style="margin:0;color:var(--muted)">Business Analytics — University of Minnesota Duluth</p>
+
+    <div class="buttons" role="tablist" aria-label="Sections" style="margin-top:14px">
+      <button class="btn active" data-target="hobbies">Hobbies</button>
+      <button class="btn" data-target="discover">Discover</button>
+      <button class="btn" data-target="resume">Resume</button>
+      <button class="btn" data-target="career">Career Interest</button>
+    </div>
+
+    <div class="card">
+      <div id="hobbies" class="section show">
+        <h2>Hobbies</h2>
+        <p>Advanced mathematics (spatial geometry and graph decomposition) and Vietnamese cooking. I enjoy exploring structural problems and sharing homemade dishes.</p>
+      </div>
+
+      <div id="discover" class="section">
+        <h2>Discover — UMD & Duluth</h2>
+        <p>I chose UMD for its analytics curriculum and collaborative projects. Duluth offers great access to nature and regional internships.</p>
+      </div>
+
+      <div id="resume" class="section">
+        <h2>Resume (summary)</h2>
+        <p>Education: B.S. Business Analytics at UMD (Expected 2026). Skills: SQL, Python, Tableau, data visualization.</p>
+      </div>
+
+      <div id="career" class="section">
+        <h2>Career Interest</h2>
+        <p>Target Corporation — retail analytics; Deloitte — analytics consulting. Seeking internships or entry-level roles in analytics and BI.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const buttons = Array.from(document.querySelectorAll('.btn'));
+      const sections = Array.from(document.querySelectorAll('.section'));
+
+      function show(target){
+        sections.forEach(s=>{
+          if(s.id===target){ s.classList.add('show'); } else { s.classList.remove('show'); }
+        });
+        buttons.forEach(b=> b.classList.toggle('active', b.dataset.target===target));
+      }
+
+      buttons.forEach(b=> b.addEventListener('click', ()=> show(b.dataset.target)));
+    })();
+  </script>
+</body>
+</html>

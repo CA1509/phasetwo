@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Racing Game — Doan Dao Ca (Clara)</title>
+	<link rel="stylesheet" href="css/style.css" />
+	<style>
+		.game-container {
+			background: linear-gradient(135deg, #1e3a8a, #1e40af);
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+		}
+		
+		.game-canvas {
+			border: 3px solid #0f172a;
+			border-radius: 10px;
+			background: #0f172a;
+			box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+		}
+		
+		.game-controls {
+			margin-top: 20px;
+			text-align: center;
+			color: white;
+		}
+		
+		.game-controls h3 {
+			color: #93c5fd;
+			margin-bottom: 10px;
+		}
+		
+		.control-buttons {
+			display: flex;
+			gap: 10px;
+			justify-content: center;
+			margin-top: 15px;
+		}
+		
+		.control-btn {
+			background: var(--blue-700);
+			color: white;
+			border: none;
+			padding: 10px 20px;
+			border-radius: 6px;
+			cursor: pointer;
+			font-weight: 600;
+			transition: all 0.3s ease;
+		}
+		
+		.control-btn:hover {
+			background: var(--blue-900);
+			transform: translateY(-2px);
+		}
+		
+		.game-score {
+			background: rgba(15, 23, 42, 0.8);
+			padding: 10px 20px;
+			border-radius: 6px;
+			margin-bottom: 20px;
+			color: white;
+			font-size: 18px;
+			font-weight: 600;
+		}
+	</style>
+</head>
+<body>
+	<header class="site-header">
+		<div class="container header-inner">
+			<h1 class="brand">Doan Dao Ca (Clara) — Business Analytics</h1>
+			<nav class="main-nav" aria-label="Primary">
+				<a href="index.html">Home</a>
+				<a href="hobbies.html">Hobbies</a>
+				<a href="discover.html">Discover</a>
+				<a href="resume.html">Resume</a>
+				<a href="career.html">Career Interests</a>
+				<a href="game.html" class="racing-game">Racing Game</a>
+			</nav>
+		</div>
+	</header>
+
+	<main>
+		<div class="game-container">
+			<div class="game-score">
+				Score: <span id="score">0</span> | Speed: <span id="speed">1</span>
+			</div>
+			<canvas id="gameCanvas" class="game-canvas" width="800" height="600"></canvas>
+			<div class="game-controls">
+				<h3>Racing Game Controls</h3>
+				<p>Use <strong>Arrow Keys</strong> to move your car</p>
+				<p>Avoid obstacles and collect points!</p>
+				<div class="control-buttons">
+					<button class="control-btn" onclick="startGame()">Start Game</button>
+					<button class="control-btn" onclick="pauseGame()">Pause</button>
+					<button class="control-btn" onclick="resetGame()">Reset</button>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<footer class="site-footer">
+		<div class="container">
+			<p>© Doan Dao Ca (Clara) — University of Minnesota Duluth — Business Analytics</p>
+		</div>
+	</footer>
+
+	<script>
+		// Racing Game JavaScript
+		const canvas = document.getElementById('gameCanvas');
+		const ctx = canvas.getContext('2d');
+		
+		let gameRunning = false;
+		let gamePaused = false;
+		let score = 0;
+		let speed = 1;
+		let animationId = null;
+		
+		// Car object
+		const car = {
+			x: canvas.width / 2 - 25,
+			y: canvas.height - 80,
+			width: 50,
+			height: 80,
+			speed: 10 // Increased speed for faster left/right movement
+		};
+		
+		// Obstacles array
+		let obstacles = [];
+		let obstacleSpeed = 2;
+		let spawnCounter = 0;
+		
+		// Flexible movement: support holding keys and diagonal movement
+		let keysPressed = {};
+		document.addEventListener('keydown', (e) => {
+			if (!gameRunning || gamePaused) return;
+			keysPressed[e.key] = true;
+			e.preventDefault();
+		});
+		document.addEventListener('keyup', (e) => {
+			keysPressed[e.key] = false;
+		});
+		
+		function moveCar() {
+			if (keysPressed['ArrowLeft'] && car.x > 160) {
+				car.x -= car.speed;
+			}
+			if (keysPressed['ArrowRight'] && car.x < 640 - car.width) {
+				car.x += car.speed;
+			}
+			if (keysPressed['ArrowUp'] && car.y > 0) {
+				car.y -= car.speed;
+			}
+			if (keysPressed['ArrowDown'] && car.y < canvas.height - car.height) {
+				car.y += car.speed;
+			}
+		}
+		
+		// Game loop
+		function gameLoop() {
+			if (!gameRunning) return;
+			if (!gamePaused) {
+				// Move car based on keys pressed
+				moveCar();
+				// Clear canvas
+				ctx.fillStyle = '#0f172a';
+				ctx.fillRect(0, 0, canvas.width, canvas.height);
+				// Draw road
+				drawRoad();
+				// Draw car
+				drawCar();
+				// Update and draw obstacles
+				updateObstacles();
+				// Update score
+				score += 1;
+				document.getElementById('score').textContent = score;
+				// Increase speed over time
+				if (score % 500 === 0) {
+					speed += 0.5;
+					obstacleSpeed += 0.5;
+					document.getElementById('speed').textContent = speed;
+				}
+				// Spawn obstacles less frequently
+				spawnCounter++;
+				if (spawnCounter > 90 && Math.random() < 0.15) {
+					spawnObstacle();
+					spawnCounter = 0;
+				}
+			}
+			
+			animationId = requestAnimationFrame(gameLoop);
+		}
+		
+		function drawRoad() {
+			// Road background
+			ctx.fillStyle = '#374151';
+			ctx.fillRect(150, 0, 500, canvas.height);
+			
+			// Road lines
+			ctx.strokeStyle = '#fbbf24';
+			ctx.lineWidth = 4;
+			ctx.setLineDash([20, 20]);
+			ctx.beginPath();
+			ctx.moveTo(400, 0);
+			ctx.lineTo(400, canvas.height);
+			ctx.stroke();
+			ctx.setLineDash([]);
+		}
+		
+		function drawCar() {
+			// Car body
+			ctx.fillStyle = '#3b82f6';
+			ctx.fillRect(car.x, car.y, car.width, car.height);
+			
+			// Car windows
+			ctx.fillStyle = '#1e40af';
+			ctx.fillRect(car.x + 5, car.y + 10, car.width - 10, 20);
+			ctx.fillRect(car.x + 5, car.y + 40, car.width - 10, 20);
+			
+			// Car wheels
+			ctx.fillStyle = '#1f2937';
+			ctx.fillRect(car.x - 5, car.y + 15, 10, 15);
+			ctx.fillRect(car.x + car.width - 5, car.y + 15, 10, 15);
+			ctx.fillRect(car.x - 5, car.y + 50, 10, 15);
+			ctx.fillRect(car.x + car.width - 5, car.y + 50, 10, 15);
+		}
+		
+		function spawnObstacle() {
+			// Spawn obstacles within the road boundaries (150-650)
+			const lanes = [200, 350, 500];
+			const randomLane = lanes[Math.floor(Math.random() * lanes.length)];
+			
+			obstacles.push({
+				x: randomLane,
+				y: -50,
+				width: 60,
+				height: 80,
+				color: `hsl(${Math.random() * 60 + 10}, 80%, 50%)`
+			});
+		}
+		
+		function updateObstacles() {
+			for (let i = obstacles.length - 1; i >= 0; i--) {
+				const obstacle = obstacles[i];
+				
+				// Draw obstacle
+				ctx.fillStyle = obstacle.color;
+				ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+				
+				// Move obstacle down
+				obstacle.y += obstacleSpeed;
+				
+				// Check collision
+				if (checkCollision(car, obstacle)) {
+					gameOver();
+					return;
+				}
+				
+				// Remove obstacles that are off screen
+				if (obstacle.y > canvas.height) {
+					obstacles.splice(i, 1);
+				}
+			}
+		}
+		
+		function checkCollision(rect1, rect2) {
+			return rect1.x < rect2.x + rect2.width &&
+				   rect1.x + rect1.width > rect2.x &&
+				   rect1.y < rect2.y + rect2.height &&
+				   rect1.y + rect1.height > rect2.y;
+		}
+		
+		function gameOver() {
+			gameRunning = false;
+			if (animationId) {
+				cancelAnimationFrame(animationId);
+			}
+			alert(`Game Over! Final Score: ${score}`);
+		}
+		
+		// Control functions
+		function startGame() {
+			if (!gameRunning) {
+				gameRunning = true;
+				gamePaused = false;
+				gameLoop();
+			}
+		}
+		
+		function pauseGame() {
+			if (gameRunning) {
+				gamePaused = !gamePaused;
+			}
+		}
+		
+		function resetGame() {
+			gameRunning = false;
+			gamePaused = false;
+			score = 0;
+			speed = 1;
+			obstacleSpeed = 2;
+			spawnCounter = 0;
+			obstacles = [];
+			car.x = canvas.width / 2 - 25;
+			car.y = canvas.height - 80;
+			
+			if (animationId) {
+				cancelAnimationFrame(animationId);
+			}
+			
+			document.getElementById('score').textContent = score;
+			document.getElementById('speed').textContent = speed;
+			
+			// Clear canvas
+			ctx.fillStyle = '#0f172a';
+			ctx.fillRect(0, 0, canvas.width, canvas.height);
+			drawRoad();
+			drawCar();
+		}
+		
+		// Initialize game
+		resetGame();
+	</script>
+</body>
+</html>
+
+

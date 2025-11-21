@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Undo Manager Demo</title>
+  <style>
+    body{font-family:system-ui,Arial;margin:24px;background:#f7f9fc;color:#0b1220}
+    .app{max-width:700px;margin:0 auto}
+    .controls{display:flex;gap:8px;align-items:center}
+    button{padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;background:white;cursor:pointer}
+    button.primary{background:#1f61b6;color:white;border-color:#1f61b6}
+    ul{background:white;padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Undo Manager — Demo</h1>
+    <p>This demo shows a simple UndoManager that reverts the most recent change.</p>
+
+    <div class="controls">
+      <input id="itemInput" placeholder="New item" />
+      <button id="addBtn" class="primary">Add</button>
+      <button id="removeBtn">Remove last</button>
+      <button id="undoBtn">Undo</button>
+      <button id="clearBtn">Clear Undo</button>
+    </div>
+
+    <h3>List</h3>
+    <ul id="list"></ul>
+
+    <script type="module">
+      import UndoManager from './undo.js';
+
+      const manager = new UndoManager(20);
+      const list = document.getElementById('list');
+      const input = document.getElementById('itemInput');
+      const addBtn = document.getElementById('addBtn');
+      const removeBtn = document.getElementById('removeBtn');
+      const undoBtn = document.getElementById('undoBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      function render(){
+        list.innerHTML = '';
+        (state.items || []).forEach((it, idx)=>{
+          const li = document.createElement('li'); li.textContent = it; list.appendChild(li);
+        });
+      }
+
+      // simple state
+      const state = { items: [] };
+
+      addBtn.addEventListener('click', ()=>{
+        const text = input.value && input.value.trim();
+        if(!text) return;
+        // perform action
+        state.items.push(text);
+        render();
+
+        // push undo action that removes the last item
+        manager.pushAction({ undo: () => { state.items.pop(); render(); } });
+        input.value = '';
+      });
+
+      removeBtn.addEventListener('click', ()=>{
+        if(state.items.length===0) return;
+        const removed = state.items.pop();
+        render();
+        // push undo that re-adds the removed item
+        manager.pushAction({ undo: () => { state.items.push(removed); render(); } });
+      });
+
+      undoBtn.addEventListener('click', ()=>{
+        const ok = manager.undo();
+        if(!ok) alert('Nothing to undo');
+      });
+
+      clearBtn.addEventListener('click', ()=>{ manager.clear(); alert('Undo stack cleared'); });
+
+      // initial render
+      render();
+    </script>
+  </div>
+</body>
+</html>

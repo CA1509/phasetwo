@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tabbed Portfolio — Doan Dao Ca (Clara)</title>
+  <link rel="stylesheet" href="tabs.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <h1 class="brand">Doan Dao Ca (Clara)</h1>
+      <p class="tagline">Business Analytics — University of Minnesota Duluth</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Primary">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="panel-hobbies" id="tab-hobbies" data-target="hobbies">Hobbies</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-discover" id="tab-discover" data-target="discover">Discover</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-resume" id="tab-resume" data-target="resume">Resume</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-career" id="tab-career" data-target="career">Career Interest</button>
+      <div class="tab-indicator" aria-hidden="true"></div>
+    </nav>
+
+    <section class="panel-area">
+      <section id="panel-hobbies" class="panel active" role="tabpanel" aria-labelledby="tab-hobbies">
+        <h2>Hobbies</h2>
+        <div class="grid">
+          <article>
+            <h3>Advanced Mathematics</h3>
+            <p>I enjoy studying additional mathematics, especially spatial geometry and graph decomposition, where I explore structure, symmetry, and efficient problem strategies. Working through proofs and decomposition problems sharpens my logical reasoning and deepens my curiosity for abstract systems. This pursuit enhances my analytical thinking and informs how I approach complex data problems with rigor and creativity.</p>
+          </article>
+
+          <article>
+            <h3>Vietnamese Cuisine & Cooking</h3>
+            <p>I love cooking and experiencing the rich flavors of Vietnamese cuisine, from balancing fresh herbs to perfecting broths and marinades. Experimenting with traditional recipes expands my creativity, attention to technique, and appreciation for cultural detail. Sharing homemade dishes with friends and family reinforces collaboration and the joy of thoughtful preparation.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="panel-discover" class="panel" role="tabpanel" aria-labelledby="tab-discover">
+        <h2>Discover — UMD & Duluth</h2>
+        <p>I chose the University of Minnesota Duluth for its strong analytics curriculum and hands-on projects. Duluth’s combination of natural beauty and a supportive campus culture provides an inspiring environment for study and growth.</p>
+        <ul>
+          <li>Hands-on Tableau project for a local non-profit</li>
+          <li>Career fairs and networking with regional employers</li>
+          <li>Scenic access to Lake Superior and nearby trails</li>
+        </ul>
+      </section>
+
+      <section id="panel-resume" class="panel" role="tabpanel" aria-labelledby="tab-resume">
+        <h2>Resume (summary)</h2>
+        <h3>Education</h3>
+        <p><strong>University of Minnesota Duluth</strong> — B.S. Business Analytics (Expected May 2026)</p>
+
+        <h3>Experience & Projects</h3>
+        <ul>
+          <li>Data Analytics Intern (project): built donor-engagement dashboards with SQL and Tableau.</li>
+          <li>Sales forecasting academic project using Python and time-series validation.</li>
+        </ul>
+
+        <h3>Skills</h3>
+        <p>SQL, Python (pandas), Tableau, Excel, data visualization, problem-solving.</p>
+      </section>
+
+      <section id="panel-career" class="panel" role="tabpanel" aria-labelledby="tab-career">
+        <h2>Career Interest</h2>
+        <article>
+          <h3>Target Corporation</h3>
+          <p>Interested in retail analytics roles that combine large-scale data and stakeholder collaboration. Looking to apply forecasting and visualization skills in a practical setting.</p>
+        </article>
+
+        <article>
+          <h3>Deloitte</h3>
+          <p>Interested in consulting analytics work to gain exposure to varied industries and complex business problems, while learning from experienced analysts and consultants.</p>
+        </article>
+      </section>
+    </section>
+
+    <footer class="foot">
+      <p>Contact: <a href="mailto:doan.dao.ca@example.com">doan.dao.ca@example.com</a> • <a href="#">LinkedIn</a></p>
+    </footer>
+  </main>
+
+  <script src="tabs.js"></script>
+</body>
+</html>
